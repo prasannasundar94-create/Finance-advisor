@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>₹ FinGuide — Insurance & Investment Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0f13;color:#fff;font-family:'DM Sans','Segoe UI',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:#1a1d24}
+::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,15,19,0.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 16px}
+.nav-inner{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:8px 0;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.logo{color:#f39c12;font-weight:800;font-size:18px;font-family:'DM Serif Display',serif;white-space:nowrap;margin-right:12px;flex-shrink:0}
+.nav-btn{background:transparent;border:1px solid transparent;border-radius:9px;padding:7px 13px;color:#777;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all 0.2s}
+.nav-btn.active{background:rgba(243,156,18,0.14);border-color:rgba(243,156,18,0.38);color:#f39c12}
+.nav-btn:hover{color:#ccc}
+.page{display:none;max-width:920px;margin:0 auto;padding:16px 16px 48px}
+.page.active{display:block}
+.advisor-page{display:none;max-width:800px;margin:0 auto;padding:16px 16px 0;height:calc(100vh - 58px);flex-direction:column}
+.advisor-page.active{display:flex}
+.search-bar{display:flex;gap:8px;margin:12px 0}
+.search-input-wrap{flex:1;position:relative}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#666;font-size:15px;pointer-events:none}
+.search-input{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:11px 14px 11px 38px;color:#fff;font-size:14px;outline:none;font-family:inherit;transition:border 0.2s}
+.search-input:focus{border-color:rgba(243,156,18,0.4)}
+.search-input::placeholder{color:#555}
+.search-btn{background:#f39c12;border:none;border-radius:12px;padding:11px 20px;color:#000;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all 0.2s}
+.search-btn:disabled{background:rgba(243,156,18,0.3);color:#888;cursor:not-allowed}
+.search-btn:hover:not(:disabled){background:#e67e22}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.section-icon-box{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.section-title{font-size:28px;font-weight:700;font-family:'DM Serif Display',serif;color:#fff}
+.section-sub{color:#aaa;font-size:14px;margin-top:2px}
+.plan-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:all 0.3s}
+.plan-header{padding:18px 22px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;transition:background 0.2s}
+.plan-header:hover{background:rgba(255,255,255,0.03)}
+.plan-name{font-size:16px;font-weight:700;color:#fff;font-family:'DM Serif Display',serif;margin-bottom:4px}
+.plan-badge{font-size:11px;font-weight:600;padding:2px 10px;border-radius:20px;margin-left:8px;display:inline-block;vertical-align:middle}
+.plan-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:2px}
+.plan-meta span{font-size:12px;color:#aaa}
+.plan-meta .premium{font-weight:600}
+.plan-arrow{font-size:18px;transition:transform 0.3s;flex-shrink:0;margin-left:8px}
+.plan-body{padding:18px 22px;display:none}
+.plan-body.open{display:block}
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:580px){.pros-cons{grid-template-columns:1fr}}
+.pros-cons-label{font-weight:700;font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.pros-cons-item{display:flex;gap:7px;margin-bottom:7px;font-size:13px;color:#ccc;line-height:1.5}
+.tip-box{border-radius:10px;padding:10px 14px;display:flex;gap:8px;align-items:flex-start}
+.tip-label{font-weight:700;font-size:12px}
+.tip-text{font-size:13px;color:#ddd}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.home-card{border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s}
+.home-card:hover{transform:translateY(-2px)}
+.home-card-icon{font-size:26px;margin-bottom:8px}
+.home-card-title{font-weight:700;font-size:14px;color:#fff;margin-bottom:3px}
+.home-card-desc{font-size:12px;color:#888}
+.rules-box{border-radius:18px;padding:22px;margin-bottom:20px}
+.rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.rule-item{color:#ccc;font-size:13px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:10px}
+.ai-promo{background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:14px;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ai-promo-icon{font-size:26px;flex-shrink:0}
+.ai-promo-title{color:#a5b4fc;font-weight:700;font-size:14px;margin-bottom:3px}
+.ai-promo-desc{color:#888;font-size:13px}
+.ai-promo-btn{background:#6366f1;border:none;border-radius:10px;padding:9px 18px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0}
+/* Search Overlay */
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.82);backdrop-filter:blur(10px);align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+.overlay.open{display:flex}
+.overlay-box{width:100%;max-width:860px;background:#13161d;border:1px solid rgba(255,255,255,0.12);border-radius:20px;overflow:hidden}
+.overlay-header{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center}
+.overlay-label{color:#f39c12;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.overlay-query{color:#fff;font-size:18px;font-weight:700;font-family:'DM Serif Display',serif}
+.overlay-close{background:rgba(255,255,255,0.08);border:none;border-radius:10px;padding:8px 14px;color:#aaa;cursor:pointer;font-size:14px;font-family:inherit}
+.overlay-body{padding:20px 22px;max-height:72vh;overflow-y:auto}
+.overlay-section-title{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;margin-top:4px}
+.ai-result-box{background:rgba(243,156,18,0.06);border:1px solid rgba(243,156,18,0.2);border-radius:14px;padding:18px 20px}
+.ai-result-text{color:#e0e0e0;font-size:13.5px;line-height:1.85;white-space:pre-wrap}
+.ai-result-actions{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:10px;flex-wrap:wrap}
+.ai-action-btn{background:#f39c12;border:none;border-radius:10px;padding:9px 18px;color:#000;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.ai-action-close{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:9px 18px;color:#aaa;font-size:13px;cursor:pointer;font-family:inherit}
+/* Dots loading */
+.dots{display:flex;gap:5px;align-items:center;padding:8px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:#f39c12;animation:bounce 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:0.2s}
+.dot:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+/* Chat */
+.chat-messages{flex:1;overflow-y:auto;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:10px}
+.chat-bubble{max-width:82%;padding:11px 15px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;border-radius:14px}
+.chat-bubble.user{align-self:flex-end;background:rgba(243,156,18,0.18);border:1px solid rgba(243,156,18,0.3);border-radius:14px 3px 14px 14px}
+.chat-bubble.bot{align-self:flex-start;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:3px 14px 14px 14px}
+.bot-label{color:#f39c12;font-weight:700;font-size:11px;display:block;margin-bottom:4px}
+.chat-input-row{display:flex;gap:9px;padding-bottom:12px}
+.chat-input{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.13);border-radius:12px;padding:11px 16px;color:#fff;font-size:14px;outline:none;font-family:inherit}
+.chat-input:focus{border-color:rgba(243,156,18,0.4)}
+.chat-input::placeholder{color:#555}
+.chat-send{background:#f39c12;border:none;border-radius:12px;padding:11px 20px;color:#000;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.chat-send:disabled{background:rgba(243,156,18,0.3);color:#888;cursor:not-allowed}
+.quick-prompts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.qp-btn{background:rgba(243,156,18,0.08);border:1px solid rgba(243,156,18,0.25);color:#f39c12;border-radius:18px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.qp-btn:hover{background:rgba(243,156,18,0.18)}
+.home-hero{text-align:center;padding:32px 0 20px}
+.hero-emoji{font-size:44px;margin-bottom:12px}
+.hero-title{font-size:34px;font-weight:700;color:#fff;font-family:'DM Serif Display',serif;line-height:1.2;margin-bottom:10px}
+.hero-title span{color:#f39c12}
+.hero-sub{color:#aaa;font-size:15px;max-width:500px;margin:0 auto 20px;line-height:1.7}
+.search-hint{color:#555;font-size:12px;margin-top:6px;text-align:center}
+.disclaimer{text-align:center;padding:14px 24px 22px;color:#444;font-size:11px;border-top:1px solid rgba(255,255,255,0.05);margin-top:20px}
+.no-results{color:#888;font-size:14px;padding:12px 0}
+.section-cat-badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <div class="logo">₹ FinGuide</div>
+    <button class="nav-btn active" onclick="showPage('home')">⌂ Home</button>
+    <button class="nav-btn" onclick="showPage('health')">♥ Health Insurance</button>
+    <button class="nav-btn" onclick="showPage('life')">🛡 Life Insurance</button>
+    <button class="nav-btn" onclick="showPage('term')">📋 Term Insurance</button>
+    <button class="nav-btn" onclick="showPage('savings')">💰 Savings & Invest</button>
+    <button class="nav-btn" onclick="showPage('advisor')">✦ AI Advisor</button>
+  </div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div class="overlay" id="searchOverlay">
+  <div class="overlay-box">
+    <div class="overlay-header">
+      <div>
+        <div class="overlay-label">🔍 Search Results</div>
+        <div class="overlay-query" id="overlayQueryText"></div>
+      </div>
+      <button class="overlay-close" onclick="closeOverlay()">✕ Close</button>
+    </div>
+    <div class="overlay-body" id="overlayBody"></div>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <div class="hero-emoji">₹</div>
+    <h1 class="hero-title">Your Complete Financial<br><span>&amp; Insurance Guide</span></h1>
+    <p class="hero-sub">Accurate, unbiased info on every Indian financial product — with real pros, cons, expert tips, and an AI that knows every plan.</p>
+    <div class="search-bar" style="max-width:560px;margin:0 auto 4px">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="homeSearch" placeholder="Search any insurance or investment product..." onkeydown="if(event.key==='Enter')doSearch('homeSearch')"/>
+      </div>
+      <button class="search-btn" onclick="doSearch('homeSearch')">Search →</button>
+    </div>
+    <div class="search-hint">Try: "Aditya Birla Health" · "LIC Jeevan Umang" · "Nifty Next 50" · "Sovereign Gold Bond"</div>
+  </div>
+
+  <div class="home-grid">
+    <div class="home-card" style="background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3)" onclick="showPage('health')">
+      <div class="home-card-icon">♥</div>
+      <div class="home-card-title">Health Insurance</div>
+      <div class="home-card-desc">Medical protection plans</div>
+    </div>
+    <div class="home-card" style="background:rgba(41,128,185,0.1);border:1px solid rgba(41,128,185,0.3)" onclick="showPage('life')">
+      <div class="home-card-icon">🛡</div>
+      <div class="home-card-title">Life Insurance</div>
+      <div class="home-card-desc">Family financial security</div>
+    </div>
+    <div class="home-card" style="background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.3)" onclick="showPage('term')">
+      <div class="home-card-icon">📋</div>
+      <div class="home-card-title">Term Insurance</div>
+      <div class="home-card-desc">Pure life cover at low cost</div>
+    </div>
+    <div class="home-card" style="background:rgba(243,156,18,0.1);border:1px solid rgba(243,156,18,0.3)" onclick="showPage('savings')">
+      <div class="home-card-icon">💰</div>
+      <div class="home-card-title">Savings &amp; Investments</div>
+      <div class="home-card-desc">PPF, MF, Stocks, NPS &amp; more</div>
+    </div>
+  </div>
+
+  <div class="rules-box" style="background:linear-gradient(135deg,rgba(243,156,18,0.1),rgba(230,126,34,0.06));border:1px solid rgba(243,156,18,0.2)">
+    <div style="color:#f39c12;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase">✦ Quick Financial Rules</div>
+    <div class="rules-grid">
+      <div class="rule-item">🛡 Term cover = 20× your annual income</div>
+      <div class="rule-item">🏥 Health cover = min ₹10L per person</div>
+      <div class="rule-item">💰 Emergency fund = 6 months expenses in FD</div>
+      <div class="rule-item">📊 Invest 20–30% of income long-term</div>
+      <div class="rule-item">🧾 Exhaust 80C (₹1.5L) + 80D (₹25K) yearly</div>
+      <div class="rule-item">📈 ₹5K SIP/month for 20yr = ₹50L+ at 12%</div>
+    </div>
+  </div>
+
+  <div class="ai-promo">
+    <div class="ai-promo-icon">✦</div>
+    <div style="flex:1">
+      <div class="ai-promo-title">Can't find a product? Ask AI Advisor</div>
+      <div class="ai-promo-desc">The AI Advisor knows every Indian insurance &amp; investment plan — type any product name and get full details instantly.</div>
+    </div>
+    <button class="ai-promo-btn" onclick="showPage('advisor')">Open →</button>
+  </div>
+  <div class="disclaimer">⚠️ General information only — not financial advice. Consult a SEBI-registered advisor or IRDAI-licensed agent before investing.</div>
+</div>
+
+<!-- HEALTH PAGE -->
+<div class="page" id="page-health">
+  <div class="section-header">
+    <div class="section-icon-box" style="background:rgba(231,76,60,0.15);border:2px solid rgba(231,76,60,0.35)">♥</div>
+    <div><div class="section-title">Health Insurance</div><div class="section-sub">Medical coverage that protects you from high healthcare costs</div></div>
+  </div>
+  <div class="search-bar">
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input class="search-input" id="healthSearch" placeholder="Search health insurance plans..." onkeydown="if(event.key==='Enter')doSearch('healthSearch')"/></div>
+    <button class="search-btn" onclick="doSearch('healthSearch')">Search →</button>
+  </div>
+  <div id="health-plans"></div>
+  <div class="disclaimer">⚠️ General information only. Consult an IRDAI-licensed advisor before purchasing.</div>
+</div>
+
+<!-- LIFE PAGE -->
+<div class="page" id="page-life">
+  <div class="section-header">
+    <div class="section-icon-box" style="background:rgba(41,128,185,0.15);border:2px solid rgba(41,128,185,0.35)">🛡</div>
+    <div><div class="section-title">Life Insurance</div><div class="section-sub">Financial protection for your family's future</div></div>
+  </div>
+  <div class="search-bar">
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input class="search-input" id="lifeSearch" placeholder="Search life insurance plans..." onkeydown="if(event.key==='Enter')doSearch('lifeSearch')"/></div>
+    <button class="search-btn" onclick="doSearch('lifeSearch')">Search →</button>
+  </div>
+  <div id="life-plans"></div>
+  <div class="disclaimer">⚠️ General information only. Consult an IRDAI-licensed advisor before purchasing.</div>
+</div>
+
+<!-- TERM PAGE -->
+<div class="page" id="page-term">
+  <div class="section-header">
+    <div class="section-icon-box" style="background:rgba(39,174,96,0.15);border:2px solid rgba(39,174,96,0.35)">📋</div>
+    <div><div class="section-title">Term Insurance</div><div class="section-sub">Pure life cover — maximum protection at minimum cost</div></div>
+  </div>
+  <div class="search-bar">
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input class="search-input" id="termSearch" placeholder="Search term insurance plans..." onkeydown="if(event.key==='Enter')doSearch('termSearch')"/></div>
+    <button class="search-btn" onclick="doSearch('termSearch')">Search →</button>
+  </div>
+  <div id="term-plans"></div>
+  <div class="disclaimer">⚠️ General information only. Consult an IRDAI-licensed advisor before purchasing.</div>
+</div>
+
+<!-- SAVINGS PAGE -->
+<div class="page" id="page-savings">
+  <div class="section-header">
+    <div class="section-icon-box" style="background:rgba(243,156,18,0.15);border:2px solid rgba(243,156,18,0.35)">💰</div>
+    <div><div class="section-title">Savings &amp; Investments</div><div class="section-sub">Grow your wealth systematically with the right financial instruments</div></div>
+  </div>
+  <div class="search-bar">
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input class="search-input" id="savingsSearch" placeholder="Search investments, funds, schemes..." onkeydown="if(event.key==='Enter')doSearch('savingsSearch')"/></div>
+    <button class="search-btn" onclick="doSearch('savingsSearch')">Search →</button>
+  </div>
+  <div id="savings-plans"></div>
+  <div class="disclaimer">⚠️ Market investments carry risk. Consult a SEBI-registered advisor before investing.</div>
+</div>
+
+<!-- ADVISOR PAGE -->
+<div class="advisor-page" id="page-advisor">
+  <div style="padding-bottom:10px">
+    <h1 style="font-size:24px;font-weight:700;font-family:'DM Serif Display',serif;color:#fff">✦ AI Financial Advisor</h1>
+    <p style="color:#aaa;font-size:13px;margin-top:3px">Knows every Indian insurance &amp; investment product — listed or not</p>
+  </div>
+  <div class="quick-prompts">
+    <button class="qp-btn" onclick="sendQuick('Which insurance should I buy first?')">Which insurance first?</button>
+    <button class="qp-btn" onclick="sendQuick('How much term cover do I need?')">How much term cover?</button>
+    <button class="qp-btn" onclick="sendQuick('Best SIP for ₹5000/month?')">Best ₹5K SIP?</button>
+    <button class="qp-btn" onclick="sendQuick('Tax-saving investments under 80C?')">80C tax saving?</button>
+    <button class="qp-btn" onclick="sendQuick('Tell me about Aditya Birla Health Insurance Activ Health plan')">Aditya Birla Health?</button>
+    <button class="qp-btn" onclick="sendQuick('Compare Tata AIA vs HDFC Life term plan')">Tata AIA vs HDFC?</button>
+    <button class="qp-btn" onclick="sendQuick('What is LIC Jeevan Umang policy?')">LIC Jeevan Umang?</button>
+    <button class="qp-btn" onclick="sendQuick('Explain Sovereign Gold Bond investment')">Sovereign Gold Bond?</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-bubble bot"><span class="bot-label">✦ AI ADVISOR</span>Namaste! 🙏 I'm your AI Financial Advisor.
+
+I can explain ANY Indian insurance or investment product — even ones not pre-listed in the app. Just ask me:
+
+• "Tell me about Aditya Birla Activ Health plan"
+• "Compare LIC Jeevan Umang vs HDFC Sanchay Plus"
+• "What is Nifty Next 50 Index Fund?"
+• "Explain Sovereign Gold Bonds"
+
+Or use the quick prompts above to get started!</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="Ask about any insurance or investment — listed or not..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" id="chatSend" onclick="sendChat()">Send →</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const DATA = {
+  health: {color:"#e74c3c", plans:[
+    {name:"Individual Health Plan",provider:"Star Health / HDFC ERGO / ICICI Lombard",coverage:"₹3L – ₹1Cr",premium:"₹5,000 – ₹25,000/yr",best_for:"Salaried individuals & young adults",
+     pros:["Covers hospitalization, surgery, ICU charges","Cashless treatment at 5000+ network hospitals","Pre & post hospitalization expenses covered","No-claim bonus increases cover up to 100%","Tax benefit under Section 80D (₹25,000/yr)","Day-care procedures (dialysis, chemo) included"],
+     cons:["Waiting period of 2–4 years for pre-existing diseases","Premiums rise steeply with age (30–40% hike post 45)","Room rent sub-limits can restrict hospital choice","Dental and vision mostly excluded","Co-payment clause in senior citizen plans (10–20%)"],
+     tip:"Buy young (25–30 yrs) to lock low premiums & skip waiting periods early."},
+    {name:"Family Floater Plan",provider:"Niva Bupa / Care Health / Bajaj Allianz",coverage:"₹5L – ₹50L",premium:"₹12,000 – ₹40,000/yr",best_for:"Married couples with children",
+     pros:["One policy covers entire family at lower cost vs individual","Sum insured shared but unused amount rolls over","Maternity benefits available (12–24 month waiting)","Free annual health check-ups for all members","OPD cover optional add-on available"],
+     cons:["If one member exhausts sum insured, others have no cover","Adding elderly parents raises premium significantly","Youngest member's age determines renewal premium","Critical illness rider adds 20–30% extra premium"],
+     tip:"Opt for a top-up plan of ₹20L+ as a buffer over the base family floater."},
+    {name:"Senior Citizen Health Plan",provider:"Star Senior Citizen / Religare Care Senior",coverage:"₹2L – ₹25L",premium:"₹18,000 – ₹60,000/yr",best_for:"Parents & retired individuals (60+ years)",
+     pros:["Designed for 60+ age group with higher acceptance","Covers pre-existing diseases after 1–2 years","Home healthcare and domiciliary cover included","Lifelong renewability guaranteed"],
+     cons:["Very high premiums post 70 years","Co-payment of 20–30% mandatory in most plans","Medical tests required at entry","Limited sum insured options","Waiting period still applies for specific illnesses"],
+     tip:"Buy before 60 if possible — premiums drop 30–40% and coverage is wider."}
+  ]},
+  life: {color:"#2980b9", plans:[
+    {name:"Whole Life Insurance (Traditional)",provider:"LIC Jeevan Anand / SBI Life / Max Life",coverage:"₹5L – ₹5Cr",premium:"₹15,000 – ₹2L/yr",best_for:"Conservative investors wanting guaranteed returns",
+     pros:["Lifetime coverage — policy never expires","Guaranteed death benefit + survival benefit","Bonus additions increase maturity value annually","Loan facility against policy surrender value","Section 80C deduction on premiums (₹1.5L limit)","Maturity amount tax-free under Section 10(10D)"],
+     cons:["Returns (4–6%) much lower than mutual funds (12–15%)","Premium 5–8x higher than pure term plans","Mixing insurance with investment is inefficient","Surrender charges heavy in first 3–5 years","Complexity in policy terms and bonus calculations"],
+     tip:"Avoid bundling insurance + investment. Buy term + mutual fund separately for 2x better outcomes."},
+    {name:"ULIP (Unit Linked Insurance Plan)",provider:"HDFC Life Click2Invest / SBI Life Smart Wealth",coverage:"10× annual premium",premium:"₹12,000 – ₹1L/yr",best_for:"Investors comfortable with market risk + 10+ year horizon",
+     pros:["Market-linked returns (potential 10–14% over long term)","Flexibility to switch between equity/debt funds","Partial withdrawal allowed after 5-year lock-in","Life cover + wealth creation in one product","Tax-free maturity if premium < 10% of sum assured"],
+     cons:["High charges: premium allocation + fund management (2–3%/yr)","5-year lock-in period — illiquid","Insurance cover is minimal vs pure term plan","Poor performance in early years due to heavy charges","Complex fee structures hard to compare"],
+     tip:"After 5-year lock-in, compare returns vs direct mutual funds. Switch if underperforming."},
+    {name:"Endowment Plan",provider:"LIC New Endowment / Bajaj Allianz / Tata AIA",coverage:"₹2L – ₹25L",premium:"₹10,000 – ₹80,000/yr",best_for:"First-generation investors needing forced savings",
+     pros:["Guaranteed maturity benefit on survival","Death benefit protects family","Bonuses declared annually by insurer","Disciplined forced savings mechanism","Loan available against policy"],
+     cons:["Returns typically 4–5.5% — below inflation","Rigid premium payment — missing leads to lapsation","Long tenure (15–25 years) locks capital","Low insurance cover for premium paid"],
+     tip:"For goal-based savings, recurring deposits or SIPs outperform endowment plans significantly."}
+  ]},
+  term: {color:"#27ae60", plans:[
+    {name:"Pure Term Plan",provider:"HDFC Click2Protect / ICICI iProtect Smart / LIC Tech Term",coverage:"₹25L – ₹10Cr",premium:"₹8,000 – ₹20,000/yr (₹1Cr cover, 30yr male)",best_for:"Primary earners with dependents — absolute must-have",
+     pros:["Highest life cover at lowest premium of any insurance","100% death benefit paid to nominee — no questions","Critical illness & disability rider available","Premium waiver on critical illness rider","Online purchase — no agent commission → 40% cheaper","Whole life cover option (till age 99) available","Section 80C tax deduction on premiums"],
+     cons:["Zero maturity benefit — no return if you survive","Premiums are a sunk cost psychologically","Medical tests mandatory above ₹50L cover","Smokers/diabetics pay 20–50% higher premium","Lapsation forfeits all past premiums"],
+     tip:"Buy cover = 20× your annual income. Lock in at 25–30 yrs for lowest lifetime premiums."},
+    {name:"Return of Premium (TROP)",provider:"Max Life Smart Term / HDFC Life Sanchay",coverage:"₹25L – ₹2Cr",premium:"₹15,000 – ₹50,000/yr",best_for:"Those who psychologically can't accept zero maturity",
+     pros:["All premiums returned at maturity if you survive","Death benefit paid at any time during policy term","Psychological comfort of 'not losing money'","Tax-free maturity proceeds under 10(10D)"],
+     cons:["Premium is 2–3× higher than pure term plan","The 'return' is just your own money — no interest","Opportunity cost: extra premium in MF = 3–5× more","Lock-in for full policy term — no flexibility"],
+     tip:"Mathematically inferior to pure term + SIP. Choose only if the emotional comfort matters more."},
+    {name:"Group Term Insurance",provider:"Employer-provided / HDFC Life Group / SBI Life",coverage:"1–5× annual salary",premium:"Paid by employer (₹200–₹800/yr per employee)",best_for:"Supplementary cover alongside your personal term plan",
+     pros:["Free or subsidized coverage from employer","No medical tests for group enrollment","Instant coverage from day 1 of employment","Voluntary top-up options at group rates"],
+     cons:["Coverage ends when you leave the job","Low coverage — rarely sufficient for full need","No customization of riders","You have no control over policy terms"],
+     tip:"Never rely solely on group cover. Always have a personal term plan independent of your employer."}
+  ]},
+  savings: {color:"#f39c12", plans:[
+    {name:"Post Office Schemes (PPF / NSC / SCSS / SSY)",provider:"India Post / Ministry of Finance",coverage:"Sovereign guarantee — 100% safe",premium:"₹500 – No upper limit (varies by scheme)",best_for:"Risk-averse investors, retirees, tax-saving goals",
+     pros:["PPF: 7.1% p.a., tax-free returns, EEE status (best in class)","NSC: 7.7% p.a., fixed 5-year tenure, Section 80C benefit","SCSS: 8.2% p.a. for senior citizens — highest safe return","Sukanya Samriddhi: 8.2% p.a. for girl child (tax-free)","KVP doubles your money in ~115 months (7.5% p.a.)","Zero credit risk — backed by Government of India","Available at 1.55L post offices — highly accessible"],
+     cons:["PPF lock-in of 15 years — very illiquid","Premature withdrawal heavily penalized","Interest rates revised quarterly by government","Returns don't beat inflation over 20+ year horizon","SCSS max deposit ₹30L — limited for large savings"],
+     tip:"Max out PPF (₹1.5L/yr) every April 5 to earn full-year interest. Best risk-free investment."},
+    {name:"Fixed Deposits (Bank & Corporate)",provider:"SBI / HDFC / ICICI / Post Office",coverage:"DICGC insured up to ₹5L per bank",premium:"Min ₹1,000 — No maximum",best_for:"Short-term goals (1–3 years), emergency fund parking",
+     pros:["Guaranteed returns: 6.5–9% p.a. (senior citizens +0.5%)","Flexible tenure: 7 days to 10 years","Premature withdrawal available (with 0.5–1% penalty)","Loan against FD up to 90% of value","Tax-saving FD: 5-year lock-in, 80C benefit","Corporate FDs offer 0.5–1.5% higher than bank FDs"],
+     cons:["Interest fully taxable as per income tax slab","Real returns near zero after tax + inflation for 30% slab","Corporate FD risk: company default (not DICGC insured)","TDS deducted if interest > ₹40,000/year","Returns lag equity over 10+ year horizon"],
+     tip:"Use FD laddering — split across 1yr, 2yr, 3yr tenures for liquidity + better average rates."},
+    {name:"Mutual Funds (Equity / Debt / Hybrid)",provider:"SBI MF / HDFC MF / Axis / Mirae / Parag Parikh",coverage:"Market-linked — no guarantee",premium:"SIP from ₹500/month",best_for:"Long-term wealth creation, retirement corpus, education",
+     pros:["Equity MF: 12–15% CAGR over 10+ years (historically)","SIP enables rupee cost averaging — reduces market timing risk","ELSS funds: 3-year lock-in, 80C benefit + equity returns","Highly liquid — redeem within 1–3 business days","LTCG on equity MF: 10% only above ₹1L gain/year","Professional fund management + SEBI regulated","Index funds: lowest cost (0.1–0.2% expense ratio)"],
+     cons:["Equity returns not guaranteed — can be negative short term","Requires 7–10 year horizon for best results","STCG tax 20% if sold within 1 year (equity)","Debt MF returns now taxable per slab (post 2023)","Exit load of 1% if redeemed within 1 year"],
+     tip:"Start SIP in Nifty 50 Index Fund + Flexi Cap Fund. Never pause SIP during market falls."},
+    {name:"Stocks / Direct Equity",provider:"NSE / BSE via Zerodha / Groww / Upstox",coverage:"No guarantee — full market risk",premium:"₹1 – Unlimited (no minimum)",best_for:"Experienced investors with 10–15% portfolio allocation",
+     pros:["Highest potential returns: quality stocks 15–25% CAGR","Dividend income as additional passive cash flow","Full control over portfolio — no fund manager fees","No lock-in period — buy and sell any market day","Bonus shares, rights issues, stock splits add value"],
+     cons:["Requires deep research — 80% retail investors lose money","Emotional decision-making leads to buy high, sell low","Concentration risk if too few stocks","Brokerage, STT, GST reduce net returns","Time-intensive — not suitable for passive investors"],
+     tip:"Start with 10–15 quality large-cap stocks. Invest only what you won't need for 5+ years."},
+    {name:"National Pension System (NPS)",provider:"PFRDA / SBI Pension / HDFC Pension / UTI Retirement",coverage:"Market-linked with annuity at retirement",premium:"Min ₹1,000/yr (Tier I) — Max ₹1.5L for 80C",best_for:"Retirement planning with tax efficiency, salaried professionals",
+     pros:["Extra ₹50,000 deduction under 80CCD(1B) beyond 80C limit","Mix of equity (max 75%) + debt + government bonds","Very low fund management charges (0.01% — lowest in India)","Corpus grows tax-free till withdrawal","60% lump sum tax-free at retirement; 40% in annuity","Portable across jobs and cities"],
+     cons:["Mandatory annuity on 40% corpus — returns only 5–6%","Lock-in till age 60 — very illiquid","Annuity income fully taxable","Partial withdrawal only for specific reasons","Exit before 60: only 20% lump sum, 80% into annuity"],
+     tip:"Invest ₹50,000/yr in NPS for extra 80CCD deduction. Choose Auto Choice LC75 (aggressive) if age < 45."}
+  ]}
+};
+
+// ─── RENDER PLANS ─────────────────────────────────────
+function renderPlans(category, containerId) {
+  const {color, plans} = DATA[category];
+  const container = document.getElementById(containerId);
+  container.innerHTML = plans.map((p,i) => planCardHTML(p, color, `${category}-${i}`, false)).join('');
+}
+
+function planCardHTML(p, color, id, compact) {
+  const catBadge = compact && p.sectionTitle ? `<div class="section-cat-badge" style="color:${p.color||color}">${p.sectionIcon||''} ${p.sectionTitle}</div>` : '';
+  return `<div class="plan-card" id="card-${id}">
+    <div class="plan-header" onclick="toggleCard('${id}','${color}')">
+      <div style="flex:1">
+        ${catBadge}
+        <div class="plan-name">${p.name} <span class="plan-badge" style="background:${color}25;color:${color};border:1px solid ${color}40">${p.best_for}</span></div>
+        <div class="plan-meta">
+          <span>🏢 ${p.provider}</span>
+          <span>🛡 ${p.coverage}</span>
+          <span class="premium" style="color:${color}">💳 ${p.premium}</span>
+        </div>
+      </div>
+      <span class="plan-arrow" id="arrow-${id}" style="color:${color}">⌄</span>
+    </div>
+    <div class="plan-body" id="body-${id}">
+      <div class="pros-cons">
+        <div>
+          <div class="pros-cons-label" style="color:#2ecc71">✓ Pros</div>
+          ${p.pros.map(x=>`<div class="pros-cons-item"><span style="color:#2ecc71;flex-shrink:0">+</span>${x}</div>`).join('')}
+        </div>
+        <div>
+          <div class="pros-cons-label" style="color:#e74c3c">✗ Cons</div>
+          ${p.cons.map(x=>`<div class="pros-cons-item"><span style="color:#e74c3c;flex-shrink:0">−</span>${x}</div>`).join('')}
+        </div>
+      </div>
+      <div class="tip-box" style="background:${color}12;border:1px solid ${color}30">
+        <span>💡</span>
+        <div><span class="tip-label" style="color:${color}">Expert Tip: </span><span class="tip-text">${p.tip}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id, color) {
+  const body = document.getElementById('body-'+id);
+  const arrow = document.getElementById('arrow-'+id);
+  const header = body.previousElementSibling;
+  const open = body.classList.toggle('open');
+  arrow.style.transform = open ? 'rotate(180deg)' : 'none';
+  header.style.background = open ? color+'18' : '';
+  header.style.borderBottom = open ? `1px solid ${color}30` : '';
+}
+
+// ─── PAGE NAV ─────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page,.advisor-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  page.classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  const labels = ['home','health','life','term','savings','advisor'];
+  btns[labels.indexOf(id)].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ─── SEARCH ───────────────────────────────────────────
+const AI_SYSTEM = `You are an expert Indian financial advisor with 20+ years of experience. You have COMPLETE and ACCURATE knowledge of ALL Indian insurance and investment products including every insurer (LIC, HDFC Life, ICICI Pru, SBI Life, Max Life, Tata AIA, Bajaj Allianz, Kotak, Aditya Birla, Niva Bupa, Star Health, Care Health, HDFC ERGO, New India Assurance, National Insurance, etc.) and all investment products (PPF, NSC, SCSS, SSY, KVP, all mutual fund houses, Sovereign Gold Bonds, REITs, NPS, RBI bonds, 54EC bonds, stocks, etc.).
+
+For ANY product asked: give full name, key features, premium/investment range, coverage, returns, pros (4-6 points), cons (3-5 points), best for, expert tip, tax implications. Use ₹ currency, Indian regulatory context (IRDAI, SEBI, PFRDA). Be accurate and honest. End with an actionable tip.`;
+
+async function doSearch(inputId) {
+  const q = document.getElementById(inputId).value.trim();
+  if(!q) return;
+  document.getElementById('overlayQueryText').textContent = '"'+q+'"';
+  document.getElementById('overlayBody').innerHTML = buildOverlayContent(q, true);
+  document.getElementById('searchOverlay').classList.add('open');
+
+  // AI search
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system: AI_SYSTEM,
+        messages:[{role:'user',content:`Search query: "${q}"\n\nProvide a structured, accurate summary about this insurance/investment product or topic. Include: what it is, key features, premium/investment range, pros (4-6 bullet points with +), cons (3-5 bullet points with −), who it's best for, and an expert tip. Be specific with Indian product names, rates, and IRDAI/SEBI context.`}]
+      })
+    });
+    const data = await res.json();
+    const reply = (data.content||[]).map(b=>b.text||'').join('\n');
+    document.getElementById('overlayBody').innerHTML = buildOverlayContent(q, false, reply);
+  } catch(e) {
+    document.getElementById('overlayBody').innerHTML = buildOverlayContent(q, false, 'Could not fetch AI details. Please check your internet connection.');
+  }
+}
+
+function buildOverlayContent(q, loading, aiText) {
+  // Local matches
+  const lower = q.toLowerCase();
+  let localMatches = [];
+  for(const [cat, {color, plans}] of Object.entries(DATA)) {
+    plans.forEach((p,i) => {
+      if([p.name,p.provider,p.best_for,...p.pros,...p.cons].some(s=>s.toLowerCase().includes(lower))) {
+        localMatches.push({...p, color, category:cat, sectionTitle:cat.charAt(0).toUpperCase()+cat.slice(1)+' Insurance', sectionIcon:({health:'♥',life:'🛡',term:'📋',savings:'💰'}[cat]), idx:`${cat}-search-${i}`});
+      }
+    });
+  }
+
+  let html = '';
+  if(localMatches.length > 0) {
+    html += `<div class="overlay-section-title" style="color:#2ecc71">✓ Matching Plans in App (${localMatches.length})</div>`;
+    html += localMatches.map(p => planCardHTML(p, p.color, p.idx, true)).join('');
+    html += '<div style="height:20px"></div>';
+  }
+
+  html += `<div class="overlay-section-title" style="color:#f39c12">✦ AI Detailed Analysis</div>`;
+  if(loading) {
+    html += `<div class="ai-result-box"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span style="color:#888;font-size:14px">AI is researching "${q}"...</span></div>`;
+  } else {
+    html += `<div class="ai-result-box">
+      <div class="ai-result-text">${escHtml(aiText)}</div>
+      <div class="ai-result-actions">
+        <button class="ai-action-btn" onclick="openAdvisorWith('${escAttr(q)}')">Ask AI Advisor for more ✦</button>
+        <button class="ai-action-close" onclick="closeOverlay()">Close</button>
+      </div>
+    </div>`;
+  }
+  return html;
+}
+
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escAttr(t){return t.replace(/'/g,"\\'")}
+
+function closeOverlay() {
+  document.getElementById('searchOverlay').classList.remove('open');
+}
+function openAdvisorWith(q) {
+  closeOverlay();
+  showPage('advisor');
+  setTimeout(()=>{ document.getElementById('chatInput').value=`Tell me more about ${q}`; sendChat(); }, 300);
+}
+
+// ─── CHAT ─────────────────────────────────────────────
+let chatHistory = [];
+let chatLoading = false;
+
+function appendBubble(role, text) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-bubble '+role;
+  if(role==='bot') div.innerHTML = '<span class="bot-label">✦ AI ADVISOR</span>'+escHtml(text);
+  else div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.id = 'typingIndicator';
+  div.className = 'chat-bubble bot';
+  div.innerHTML = '<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+function sendQuick(msg) { document.getElementById('chatInput').value = msg; sendChat(); }
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg || chatLoading) return;
+  input.value = '';
+  chatLoading = true;
+  document.getElementById('chatSend').disabled = true;
+  appendBubble('user', msg);
+  chatHistory.push({role:'user',content:msg});
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system: AI_SYSTEM,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = (data.content||[]).map(b=>b.text||'').join('\n') || 'Sorry, I could not process that.';
+    hideTyping();
+    appendBubble('bot', reply);
+    chatHistory.push({role:'assistant',content:reply});
+  } catch(e) {
+    hideTyping();
+    appendBubble('bot','Network error. Please check your connection and try again.');
+  }
+  chatLoading = false;
+  document.getElementById('chatSend').disabled = false;
+}
+
+// ─── INIT ─────────────────────────────────────────────
+renderPlans('health','health-plans');
+renderPlans('life','life-plans');
+renderPlans('term','term-plans');
+renderPlans('savings','savings-plans');
+</script>
+</body>
+</html>
